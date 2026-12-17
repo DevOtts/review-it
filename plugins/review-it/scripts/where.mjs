@@ -2,10 +2,12 @@
 // where: print the folders review-it writes and reads, resolved by the vendored do-it-paths module
 // (one-home CONTRACT sections 2-5). Run it instead of hard-coding a path.
 //   node where.mjs [--project DIR] [--json]
+// --project is for a repo the user named. The default anchor is cwd, with DO_IT_PROJECT_DIR when cwd is outside git or in
+// the same repo (A5: it yields to the repository cwd is in). Never forward the host's project dir as --project.
 // Authored by DevOtts (https://github.com/DevOtts).
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { stageDirActive, ledgerDir, legacyDirs } from '../lib/do-it-paths.mjs';
+import { stageDirActive, stageNotice, ledgerDir, legacyDirs } from '../lib/do-it-paths.mjs';
 
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i > -1 ? process.argv[i + 1] : undefined; };
 const project = arg('project');
@@ -33,6 +35,5 @@ if (isMain) {
       else console.log(`${k}: ${v.dir}${v.readOnly.length ? `  (also read: ${v.readOnly.join(', ')})` : ''}`);
     }
   }
-  const old = Object.values(r).filter((v) => v && v.legacy);
-  for (const v of old) console.error(`legacy folder ${v.dir} in use — run do-it migrate`);
+  for (const v of Object.values(r)) { const n = v && v.dir ? stageNotice(v) : null; if (n) console.error(n); }
 }

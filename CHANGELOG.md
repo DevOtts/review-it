@@ -7,6 +7,9 @@ All notable changes to the `review-it` plugin.
 One-home layout (do-it 1.2.0 wave, CONTRACT v1.0).
 
 ### Changed
+- The vendored `lib/do-it-paths.mjs` is do-it-paths 1.3.0 (do-it 12385e2, byte-identical, sha256 pins updated). A5:
+  `DO_IT_PROJECT_DIR` yields to the repository the working directory is in. `scripts/where.mjs` never forwards the host's
+  project dir as `--project` (that flag is for a repo the user named); notices use `stageNotice()`.
 - review-it writes its state and reports to `.do-it/review/state/` (was `.review-it/`). Build state
   (`.taskstate/` -> `.do-it/build/state/`), build reports (`.build-it-reports/` and `.fable-it-reports/` ->
   `.do-it/build/reports/`) and plan state (`.plan-it/` -> `.do-it/plan/`) are read through the resolver. Projects
