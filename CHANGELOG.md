@@ -2,6 +2,21 @@
 
 All notable changes to the `review-it` plugin.
 
+## [2.3.0] — 2026-12-17
+
+Minor release: the /review-it command hides itself from the slash menu when do-it is installed.
+
+### Added
+- `hooks/menu-visibility.mjs`, a SessionStart hook registered in `hooks/hooks.json`. While the do-it
+  conductor plugin is installed and enabled, it sets `user-invocable: false` on the review-it skill, because
+  do-it already offers it as a stage command. Without do-it it keeps or restores `user-invocable: true`, so a
+  standalone install keeps its `/review-it` command. It edits only the installed copy under
+  `<config>/plugins/cache/`, never a dev checkout, and never fails the session. Only the review-it skill is
+  toggled; pr-review, side-effects and deploy-verify are untouched.
+- `IT_COMPANION_MENU=show|hide` overrides the detection in either direction.
+- `tests/menu-visibility.test.mjs` (MV-01 to MV-10).
+- **Whole-repo installs.** When a marketplace installs the whole repo (the do-it `devotts` marketplace does), the plugin root is the repo root and the loaded skill is the root `SKILL.md`. A repo-root `hooks/hooks.json` now registers the same script, and the hook also toggles the root `SKILL.md` when its `name` matches. Checked in real sessions: hidden while do-it is enabled, restored after it is disabled.
+
 ## [2.2.0] — 2026-11-09
 
 Minor release: audit mode (do-it 1.1 Q1, with the K2 doc-it tier hooks) and five rounds of CP-03 hardening.
