@@ -15,6 +15,7 @@ Minor release: the /review-it command hides itself from the slash menu when do-i
   toggled; pr-review, side-effects and deploy-verify are untouched.
 - `IT_COMPANION_MENU=show|hide` overrides the detection in either direction.
 - `tests/menu-visibility.test.mjs` (MV-01 to MV-10).
+- **Whole-repo installs.** When a marketplace installs the whole repo (the do-it `devotts` marketplace does), the plugin root is the repo root and the loaded skill is the root `SKILL.md`. A repo-root `hooks/hooks.json` now registers the same script, and the hook also toggles the root `SKILL.md` when its `name` matches. Checked in real sessions: hidden while do-it is enabled, restored after it is disabled.
 
 ## [2.2.0] — 2026-11-09
 
