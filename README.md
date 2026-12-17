@@ -109,6 +109,10 @@ Then hand it a target:
   ledger lookup), a system-of-record adapter (subagent narration is never evidence), and
   a fresh-context verifier that reads the *pixels*, not just the prose.
 
+## Where files go
+
+Everything review-it writes lives under one home, `.do-it/`: reports and ledger in `.do-it/review/state/` (the do-it artifacts in `.do-it/review/` are unchanged). It reads build state in `.do-it/build/state/`, build reports and lessons in `.do-it/build/reports/`, plan state in `.do-it/plan/` and the session ledger in `.agents/history/` (`index.md`, falling back to `INDEX.md`). Projects not yet migrated keep their old folders (`.review-it/`, `.taskstate/`, `.build-it-reports/`, `.plan-it/`) until `do-it migrate`; the scripts pick the right one and print a notice. `node plugins/review-it/scripts/where.mjs` shows the folders in use. Every report starts with OKF v0.3 frontmatter.
+
 ## The gate catalog
 
 | # | Gate | Kills |

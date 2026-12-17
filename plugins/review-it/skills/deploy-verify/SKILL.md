@@ -43,6 +43,10 @@ Walk each item to a PASS/INV row with evidence:
 - **Migration safety** — destructive migrations follow the safety ladder (`backup → grep → soft-delete → soak → hard-delete → verify`, CB-8); irreversible steps are human-gated.
 - **Credential hygiene** — no new secrets in the bundle/env dump; credential operations human-gated, rotations verified by live call (R5/CB-6).
 
+## Report type
+
+The report is an OKF concept with `type: Deploy Verification` (frontmatter as in `references/report-format.md` section 2).
+
 ## Step 4 — Verdict (FR4.4)
 
 Emit `READY` / `NOT-READY` assembled ONLY from the per-item rows: any ladder FAIL ⇒ NOT-READY; Tier-2 INVs force an honest row and a human decision, not silent green. Report per `references/report-format.md`, R10 debrief included.

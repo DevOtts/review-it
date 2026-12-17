@@ -33,6 +33,10 @@ For each third-party write in the DoD/contract row:
 
 Any unexpected read-back (null, empty, missing field) ⇒ 2–3 re-reads with short backoff before any verdict, **raw sequence logged** into the evidence ledger (e.g. `read1=null → read2=populated → read3=populated`). A single read is never evidence; a null never proves a regression — prove the positive.
 
+## Report type
+
+The report is an OKF concept with `type: Side-Effect Verification` (frontmatter as in `references/report-format.md` section 2).
+
 ## Step 4 — Verdict rows
 
 Emit one row per write per `references/report-format.md`: ledger-backed status (`PASS` / `FAIL` / `INV-in-UI` / INV+blocker), oracle tag, and the read sequence quoted. Delegated executor claims ("row saved") are provisional until re-derived here at the record of truth (R6).

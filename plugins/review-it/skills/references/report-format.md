@@ -17,11 +17,21 @@ One entry per criterion per verification attempt, appended **the moment the atte
 
 **The claim rule:** a row may be reported PASS/VERIFIED **only if the ledger holds a passing same-session tool result for it**. VERIFIED is a lookup, not a judgment call. No entry ⇒ the row is IMPLEMENTED-NOT-VERIFIED, mechanically.
 
-Location: consumer repo `.review-it/` for standalone runs; when conducted by build-it, append to its `.taskstate/evidence.md` instead of keeping a competing ledger.
+Location: `.do-it/review/state/` for standalone runs; when conducted by build-it, append to its `.do-it/build/state/evidence.md` instead of keeping a competing ledger. Projects not yet migrated keep their old folder (e.g. `.review-it/`) until `do-it migrate`; the scripts pick the right one (`node scripts/where.mjs` prints the folders). Build reports and cross-run lessons are read from `.do-it/build/reports/` (a legacy `.fable-it-reports/` is read-only, never written).
 
 ## 2. Report skeleton
 
+Every report is an OKF concept (one-home CONTRACT 7): it starts with this frontmatter at line 1. `type` is `Review Report` (contract-qa and sequence runs), `PR Review`, `Deploy Verification` or `Side-Effect Verification`. `status` is OKF lifecycle only (`draft|stable|deprecated`, default stable); the PASS/FAIL verdict stays in the body. Family keys carry the `x-review-it-` prefix; add `x-do-it-run` when a do-it run id is known. `verified` only with a real check (`{ by, at }`).
+
 ```
+---
+type: Review Report
+title: <target, one line>
+description: <one sentence: what was verified and the overall verdict>
+tags: [review-it, <mode>]
+generated: { by: "review-it/2.4.0", at: "<ISO-8601>" }
+x-review-it-mode: <contract-qa|side-effects|deploy-verify|pr-review|sequence>
+---
 # review-it report — <target, one line>
 Mode: <contract-qa|side-effects|deploy-verify|pr-review|sequence>   ·   Run: <start> → <end>
 Preflight (R9): repo=<path> branch=<branch>@<sha> app=<identity/port> checkout=<clean|dirty>
