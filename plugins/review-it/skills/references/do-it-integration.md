@@ -1,6 +1,6 @@
 # do-it integration — it-result/1, attended gate, shared vocabulary
 
-How review-it fits the do-it spine. Source of truth: do-it `delivery/CONTRACT.md` section 2 (schemas) and section 9 (G-n rules); change catalog: do-it `plugins/do-it/catalog/companion-changes.md` (sections "all companions" and "review-it"). Everything here is additive: standalone runs keep writing `.review-it/` exactly as `report-format.md` says.
+How review-it fits the do-it spine. Source of truth: do-it `delivery/CONTRACT.md` section 2 (schemas) and section 9 (G-n rules); change catalog: do-it `plugins/do-it/catalog/companion-changes.md` (sections "all companions" and "review-it"). Everything here is additive: standalone runs write `.do-it/review/state/` exactly as `report-format.md` says.
 
 ## 1. Root resolution (`DO_IT_HOME`)
 
@@ -8,7 +8,9 @@ How review-it fits the do-it spine. Source of truth: do-it `delivery/CONTRACT.md
 2. Unset inside a linked git worktree: `{main checkout}/.do-it` (the parent of `git rev-parse --git-common-dir`).
 3. Unset in the main checkout: `{repo}/.do-it`.
 
-Legacy paths (`.review-it/`, `.build-it-reports/`, `.taskstate/`) are a read fallback for resume; the do-it code paths never create them.
+Resolution is done by the vendored `lib/do-it-paths.mjs` (`stageDirActive`); `node scripts/where.mjs [--project DIR] [--json]` prints the result. Use `--project` only for a repo the user named; to anchor on the session's project folder set the env var `DO_IT_PROJECT_DIR` instead (the resolver ignores it when the working directory is in a different repository). review-it writes `.do-it/review/state/` (kind `state`; `.do-it/review/` itself holds the do-it artifacts below, unchanged) and reads build state (`.do-it/build/state/evidence.md`, `progress-*.md`), build reports (`.do-it/build/reports/`, including `lessons.md`; a legacy `.fable-it-reports/` is listed read-only), plan state (`.do-it/plan/state.json`) and the session ledger (`.agents/history/index.md`, falling back to `INDEX.md`).
+
+Projects not yet migrated keep their old folder (e.g. `.review-it/`) until `do-it migrate`; the scripts pick the right one. The decision is per folder, never per file: a project with only `.review-it/` reads and writes `.review-it/`; once `.do-it/review/state/` holds files, only the new folder is used. Each run prints `legacy folder <dir> in use — run do-it migrate` once. The do-it code paths never create a legacy folder.
 
 ## 2. Paths and writers (one writer per path)
 

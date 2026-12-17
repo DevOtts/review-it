@@ -2,6 +2,31 @@
 
 All notable changes to the `review-it` plugin.
 
+## [2.4.0] — 2026-12-17
+
+One-home layout (do-it 1.2.0 wave, CONTRACT v1.0).
+
+### Changed
+- The vendored `lib/do-it-paths.mjs` is do-it-paths 1.3.0 (do-it 12385e2, byte-identical, sha256 pins updated). A5:
+  `DO_IT_PROJECT_DIR` yields to the repository the working directory is in. `scripts/where.mjs` never forwards the host's
+  project dir as `--project` (that flag is for a repo the user named); notices use `stageNotice()`.
+- review-it writes its state and reports to `.do-it/review/state/` (was `.review-it/`). Build state
+  (`.taskstate/` -> `.do-it/build/state/`), build reports (`.build-it-reports/` and `.fable-it-reports/` ->
+  `.do-it/build/reports/`) and plan state (`.plan-it/` -> `.do-it/plan/`) are read through the resolver. Projects
+  not yet migrated keep their old folder until `do-it migrate`; the decision is per folder, never per file.
+  `.do-it/review/` (ATTENDED-GATE, roteiro, findings) is unchanged.
+- Generated Markdown is OKF v0.3: review reports (`Review Report`, `PR Review`, `Deploy Verification`,
+  `Side-Effect Verification`), the audit chain's published `audit-*.md`, `ombudsman.md`, `SAFE.md`, and the
+  status-sync verdict files carry frontmatter at line 1.
+- Old-path prose in SKILL.md, references, README and docs now names the new folders.
+
+### Added
+- `lib/do-it-paths.mjs` (vendored byte-identical from do-it commit e83e1c5, module 1.0.0), with golden vectors
+  and a runner under `tests/paths/`, plus a pinned sha256 test.
+- `scripts/where.mjs` prints the folders review-it reads and writes and the legacy notice.
+- `scripts/okf.mjs` builds the OKF frontmatter.
+- `tests/one-home.test.mjs`: vendoring, legacy/new fixtures, OKF on published files, old-prefix grep gate.
+
 ## [2.3.1] — 2026-12-17
 
 Patch release. The helper skills are now also hidden from the `/` menu while the do-it conductor is installed.

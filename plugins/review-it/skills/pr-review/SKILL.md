@@ -38,6 +38,10 @@ Every surviving finding gets exactly:
 - **Evidence:** a `file:line` citation + one-line quote of the offending code. A finding without a citation does not ship.
 - **Checklist ref:** which config/generic item it violates.
 
+## Report type
+
+The report is an OKF concept with `type: PR Review` (frontmatter as in `references/report-format.md` section 2).
+
 ## Step 5 — Verdict
 
 - **Blocking set** = BLOCKERs + any MAJOR from a config-marked blocking section. Blocking set empty ⇒ `APPROVE (advisories attached)`; else ⇒ `REQUEST-CHANGES` listing exactly what gates the merge.
