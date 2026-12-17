@@ -2,13 +2,16 @@
 FABLE-IT-REPORT.md
 SKILL-PUBLISH-REPORT.md
 .build-it-reports/
+.do-it/build/reports/
 .fable-it-reports/
 .taskstate/
+.do-it/build/state/
 *.credentials
 .full.credentials
 
 # review-it run artifacts (generated per run in consumer repos)
 .review-it/
+.do-it/review/state/
 
 # Environment / secrets
 .env

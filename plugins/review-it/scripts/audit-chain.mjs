@@ -24,6 +24,7 @@ import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { frontmatter } from './okf.mjs';
 
 export const SCHEMA = 'review-it/audit-chain/2'; // 2: records + digest sidecar (CP-03 Q1-M2)
 export const VERDICTS = ['TRUE', 'FALSE', 'PARTIAL', 'UNVERIFIABLE'];
@@ -642,12 +643,13 @@ function publish(st, log) {
     const ts = st.tokens[role];
     return ts.length && ts.every((t) => Number.isFinite(t)) ? String(ts.reduce((a, b) => a + b, 0)) : (ts.length ? `${ts.filter(Number.isFinite).reduce((a, b) => a + b, 0)} (some dispatches did not report tokens)` : 'not reported');
   };
-  const audit = mergedAuditMd(st, `Audit of ${relative(dir, st.ledger)} by ${st.auditor_model}`);
-  const omb = [`# Ombudsman rulings on ${relative(dir, st.ledger)}`, '', `model: ${st.ombudsman_model}`, `auditor: ${st.auditor_model}`, '',
+  const fm = (type, title, description, tags) => frontmatter({ type, title, description, tags: ['review-it', 'audit', ...tags], at: now() });
+  const audit = fm('Review Report', `Audit of ${relative(dir, st.ledger)}`, 'Auditor verdicts on a claim ledger (audit chain).', ['auditor']) + mergedAuditMd(st, `Audit of ${relative(dir, st.ledger)} by ${st.auditor_model}`);
+  const omb = fm('Review Report', `Ombudsman rulings on ${relative(dir, st.ledger)}`, 'Ombudsman rulings over the auditor verdicts (audit chain).', ['ombudsman']) + [`# Ombudsman rulings on ${relative(dir, st.ledger)}`, '', `model: ${st.ombudsman_model}`, `auditor: ${st.auditor_model}`, '',
     '| ID | Tier | Auditor | Ruling | Final | Reason |', '|---|---|---|---|---|---|',
     ...st.rows.map((r) => { const ru = st.rulings[r.id] || {}; return `| ${r.id} | ${r.tier} | ${finalAuditVerdict(st, r.id) || '—'} | ${ru.ruling || '—'} | ${ru.final || '—'} | ${(ru.reason || '').replace(/\|/g, '\\|')} |`; }),
     '', ...(st.recheck.classes.length ? [`Re-audited classes (PARTIAL_TRUST): ${st.recheck.classes.join(', ')}`] : ['No TRUE verdict was overturned.'])].join('\n') + '\n';
-  const safeMd = [`# SAFE — ${relative(dir, st.ledger)}`, '', `Chain: author ${st.author_model} → auditor ${st.auditor_model} → ombudsman ${st.ombudsman_model}. Ledger sha256 ${st.ledger_sha256}.`,
+  const safeMd = fm('Review Report', `SAFE list for ${relative(dir, st.ledger)}`, 'Claims safe to publish and claims not to publish, with the chain that decided.', ['safe-list']) + [`# SAFE — ${relative(dir, st.ledger)}`, '', `Chain: author ${st.author_model} → auditor ${st.auditor_model} → ombudsman ${st.ombudsman_model}. Ledger sha256 ${st.ledger_sha256}.`,
     `Tier check: ${st.tier_check === 'doc-it' ? 'every row resolved by doc-it' : '[skip] doc-it not installed: tier enum (not checked, not PASS)'}.`, '',
     `## SAFE (${safe.length})`, '', ...(safe.length ? safe.map(({ r }) => `- ${r.id} — ${r.claim}`) : ['- none']), '',
     `## DO-NOT-PUBLISH (${dnp.length})`, '', ...(dnp.length ? dnp.map(({ r, fin, why }) => `- ${r.id} (${fin || 'no verdict'}) — ${r.claim}${why ? ` — ${why}` : ''}`) : ['- none']), '',

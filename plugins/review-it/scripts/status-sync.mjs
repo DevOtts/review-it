@@ -27,6 +27,10 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
+// status-sync is copied and run on its own, so the OKF frontmatter (CONTRACT 7) is built inline, not imported.
+const PLUGIN_VERSION = (() => { try { return JSON.parse(readFileSync(fileURLToPath(new URL('../.claude-plugin/plugin.json', import.meta.url)), 'utf8')).version; } catch { return '0.0.0'; } })();
+const verdictFrontmatter = (task) => `---\ntype: "Review Report"\ntitle: ${JSON.stringify(`review-it verdict for ${task}`)}\ndescription: ${JSON.stringify(`PASS verdict for task ${task}, bound to the report by sha256.`)}\ntags: ["review-it", "verdict"]\ngenerated: { by: "review-it/${PLUGIN_VERSION}", at: "${new Date().toISOString()}" }\n---\n\n`;
+
 function arg(name) {
   const i = process.argv.indexOf(`--${name}`);
   return i > -1 ? process.argv[i + 1] : undefined;
@@ -148,7 +152,7 @@ function main() {
       const vdir = dirname(reportAbs);
       mkdirSync(vdir, { recursive: true });
       const vfile = join(vdir, `verdict-${b.task}.md`);
-      writeFileSync(vfile, `# review-it verdict\n\ntask: ${b.task}\nverdict: PASS\nreport: ${reportRel}\nreport_sha256: ${sha}\nreport_overall: PASS\n`);
+      writeFileSync(vfile, verdictFrontmatter(b.task) + `# review-it verdict\n\ntask: ${b.task}\nverdict: PASS\nreport: ${reportRel}\nreport_sha256: ${sha}\nreport_overall: PASS\n`);
       r = run(['set', b.task, '--status', 'verified', '--evidence', relative(repo, vfile)]);
       if (r.status !== 0) rmSync(vfile, { force: true });
     } else if (b.verdict === 'PASS') {
