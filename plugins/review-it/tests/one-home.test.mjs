@@ -3,7 +3,7 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -30,10 +30,10 @@ function project() {
 const ENV = {}; // no DO_IT_* leakage
 
 test('OH-01 vendored do-it-paths is byte-identical to the canonical file (pinned sha256)', () => {
-  assert.equal(sha(join(PLUGIN, 'lib/do-it-paths.mjs')), 'a3d6e0edf04e7bf5f3725eab5a7571d5c1500c7e75076bc106009320e907446e');
-  assert.equal(sha(join(HERE, 'paths/vectors.json')), '7eb8da3fbb96d49d1d2ada87bddd0d4e08e3312f6f56f8b4f3f8f02dfc36c1cc');
-  assert.equal(sha(join(HERE, 'paths/vectors-runner.mjs')), 'b562a851c633dad168c97811689806f873f4213541ef465ae5e5b5f4bdc5d4d2');
-  assert.equal(js.DO_IT_PATHS_VERSION, '1.0.0');
+  assert.equal(sha(join(PLUGIN, 'lib/do-it-paths.mjs')), '19b59ace87649825bae9c3605b3657008b4973cb9b9d1002fac43427baf6553d');
+  assert.equal(sha(join(HERE, 'paths/vectors.json')), '1fdbb13a9f0343fb439489475fa866c11998bdeb380e12f5fd0d98b2262f1ffd');
+  assert.equal(sha(join(HERE, 'paths/vectors-runner.mjs')), '973811ae08f0748e84341b032611657843d8345017867db09c337253b7535517');
+  assert.equal(js.DO_IT_PATHS_VERSION, '1.3.0');
 });
 
 test('OH-02 do-it-paths golden vectors', (t) => {
@@ -135,4 +135,16 @@ test('OH-09 grep gate: no shipped file writes an old prefix (legacy mentions onl
     });
   }
   assert.deepEqual(hits, []);
+});
+
+test('OH-A5 where.mjs: DO_IT_PROJECT_DIR at a non-git parent yields to the repo cwd is in; --project (a named repo) still wins', () => {
+  const parent = tmp();
+  const repo = join(parent, 'repo'); mkdirSync(repo);
+  git(repo, 'init', '-q'); git(repo, 'commit', '-q', '--allow-empty', '-m', 'init');
+  const run = (cwd, args, env) => spawnSync(process.execPath, [join(PLUGIN, 'scripts/where.mjs'), ...args], { cwd, encoding: 'utf8', env: { PATH: process.env.PATH, ...env } });
+  const a = run(repo, ['--json'], { DO_IT_PROJECT_DIR: parent });
+  assert.equal(JSON.parse(a.stdout).review.dir, join(realpathSync(repo), '.do-it', 'review', 'state'));
+  const other = project();
+  const b = run(repo, ['--json', '--project', other], { DO_IT_PROJECT_DIR: parent });
+  assert.equal(JSON.parse(b.stdout).review.dir, join(realpathSync(other), '.do-it', 'review', 'state'));
 });
