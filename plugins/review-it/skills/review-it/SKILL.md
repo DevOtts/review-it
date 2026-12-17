@@ -1,7 +1,7 @@
 ---
 name: review-it
 description: "The QA front door of the DevOtts lifecycle family \u2014 plan-it plans, build-it builds, /review-it verifies. PRIMARY mission: run the unit tests, e2e tests and test-cases generated at plan phase to prove the build obeys the plan \u2014 the independent verification leg of the plan\u2192build\u2192review triangle. Also verifies third-party side-effects (the Airtable class), staging/prod deploys (deployed-code ladder + [REAL] re-runs), and runs a severity-tiered PR review. Routes execution to full-qa, iterate, chrome-cdp-control, make-eval and parallel-lifecycle \u2014 never re-implements them \u2014 and enforces an 11-rule gate catalog that makes false-VERIFIED claims un-shippable. Invoked with no Test Contract it never refuses and never self-grades \u2014 it runs the no-contract ladder and tags every verdict AUTHORED or DERIVED. Use when the user says \"/review-it\", \"review it\", \"verify the build\", \"run the test contract\", \"QA this feature\", \"verify this deploy\", \"review this PR\", or when build-it reaches its QA phase."
-version: 2.3.1
+version: 2.4.0
 license: MIT
 author: DevOtts
 author_url: https://github.com/DevOtts
@@ -106,9 +106,9 @@ The full protocol and prompts live in `references/report-format.md`.
 
 ## Step 6 — Report (FR1.4)
 
-Emit exactly one report in the `references/report-format.md` schema, to the consumer repo's `.review-it/` (or `.build-it-reports/` when conducted by build-it — in that case feed rows into build-it's evidence ledger instead of issuing a competing verdict).
+Emit exactly one report in the `references/report-format.md` schema, to the review state folder, `.do-it/review/state/` (or, when conducted by build-it, feed rows into build-it's evidence ledger at `.do-it/build/state/evidence.md` instead of issuing a competing verdict). The report is an OKF concept: start it with the frontmatter in `references/report-format.md` (type `Review Report`, `PR Review`, `Deploy Verification` or `Side-Effect Verification`). Projects not yet migrated keep their old folder (e.g. `.review-it/`) until `do-it migrate`; the scripts pick the right one (`node scripts/where.mjs` prints the folders).
 
-**Under do-it** (a `run_id` is supplied; see `references/do-it-integration.md`): also re-cut `.do-it/review/ATTENDED-GATE.html` whole every round, write `.do-it/review/roteiro.json` (frozen, fingerprinted to detect a repeated round) and `.do-it/review/findings.json` (severity: blocker, major, minor, nit), then write `it-result/1` atomically as the last act of the stage (PASS→VERIFIED, FAIL→BLOCKED; never write `state.json`). Resolve the root from `DO_IT_HOME`, else `{main checkout}/.do-it`.
+**Under do-it** (a `run_id` is supplied; see `references/do-it-integration.md`): also re-cut `.do-it/review/ATTENDED-GATE.html` whole every round, write `.do-it/review/roteiro.json` (frozen, fingerprinted to detect a repeated round) and `.do-it/review/findings.json` (severity: blocker, major, minor, nit), then write `it-result/1` atomically as the last act of the stage (PASS→VERIFIED, FAIL→BLOCKED; never write `state.json`). Resolve the root from `DO_IT_HOME`, else `{main checkout}/.do-it` (`node scripts/where.mjs` prints every folder this skill reads and writes).
 
 **Status sync (when the target has a `status.json`).** If the run targets an implementation with `docs/implementations/<name>/status.json` (or `docs/implementation/<name>/`), then after the report is written, put one overall `verdict: PASS|FAIL` line in the report header, finish with a "Task results" block per task (`task: <ID>`, `verdict: PASS|FAIL`, `note:` on FAIL; outside code fences; see `references/report-format.md` 2c) and run:
 

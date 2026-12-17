@@ -36,7 +36,7 @@ review-it never refuses and never self-grades. The no-contract ladder:
 
 ## Reading the report
 
-Reports land in `.review-it/` (or build-it's ledger when conducted). The status
+Reports land in `.do-it/review/state/` (or build-it's ledger when conducted). Each report starts with OKF frontmatter so other tools can index it. Projects not yet migrated keep `.review-it/` until `do-it migrate`; `node plugins/review-it/scripts/where.mjs` shows which folder is in use. The status
 vocabulary is closed: `PASS` / `FAIL` / `IMPLEMENTED-NOT-VERIFIED` (+ named blocker,
 `temporary|structural`), skips `SKIP-no-script` / `SKIP-out-of-scope` / `BLOCK`.
 Deploy-verify adds a `READY / NOT-READY` release verdict. Every run ends with the R10
@@ -50,7 +50,7 @@ Drop a `.claude/review-config.md` checklist in the consumer repo (sections tagge
 ## Under build-it
 
 build-it invokes review-it as its QA phase; verdict rows feed build-it's
-`.taskstate/evidence.md` directly — same row schema, one source of truth
+`.do-it/build/state/evidence.md` directly — same row schema, one source of truth
 (`references/report-format.md`).
 
 ---
