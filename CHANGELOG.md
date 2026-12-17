@@ -2,6 +2,17 @@
 
 All notable changes to the `review-it` plugin.
 
+## [2.3.1] — 2026-12-17
+
+Patch release. The helper skills are now also hidden from the `/` menu while the do-it conductor is installed.
+
+### Changed
+- `menu-visibility.mjs` now toggles every skill of the plugin (pr-review, side-effects, deploy-verify), not only the lifecycle skill.
+  With do-it installed and enabled they get `user-invocable: false`; without it, or when disabled, they
+  are restored. They stay callable by the lifecycle skill and by the model (the Skill tool).
+  `IT_COMPANION_MENU=show` brings them back. Directories under `skills/` without a `SKILL.md` are ignored.
+- Added test MV-12 (multi-skill plugin: all hidden with do-it, all restored without).
+
 ## [2.3.0] — 2026-12-17
 
 Minor release: the /review-it command hides itself from the slash menu when do-it is installed.
