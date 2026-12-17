@@ -68,7 +68,7 @@ npx skills add DevOtts/review-it
 ```
 
 > **Slash menu.** When the do-it conductor plugin is installed and enabled, review-it hides its own `/review-it`
-> entry (do-it offers it as a stage). Standalone installs are unaffected and keep `/review-it`. A
+> entry and the helper skills (`pr-review`, `side-effects`, `deploy-verify`); do-it offers review-it as a stage and the model can still call the helpers. Standalone installs are unaffected and keep every command. A
 > SessionStart hook does this on the installed copy only; set `IT_COMPANION_MENU=show` or `hide` to override.
 
 Then hand it a target:
