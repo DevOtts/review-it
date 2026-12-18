@@ -1,6 +1,9 @@
 # build-it (legacy .fable-it-reports/ kept ignored) run artifacts (generated per run — never commit)
 FABLE-IT-REPORT.md
 SKILL-PUBLISH-REPORT.md
+.build-it-reports
+.fable-it-reports
+.taskstate
 .build-it-reports/
 .do-it/build/reports/
 .fable-it-reports/
@@ -10,6 +13,7 @@ SKILL-PUBLISH-REPORT.md
 .full.credentials
 
 # review-it run artifacts (generated per run in consumer repos)
+.review-it
 .review-it/
 .do-it/review/state/
 
@@ -19,3 +23,14 @@ SKILL-PUBLISH-REPORT.md
 
 # OS / editor cruft
 .DS_Store
+
+# do-it one-home (migrate)
+.plan-it/*.state.json
+.plan-it
+.do-it/runs/
+.do-it/*/state/
+.do-it/plan/*.state.json
+.do-it/plan/state.json
+.do-it/build/reports/
+.do-it/deploy/router.lock
+.do-it/deploy/last-run.json
